@@ -1,0 +1,17 @@
+# hml-streamer.sh configuration
+# Keep this file private. Copy to /opt/streamer/.env on the LXC.
+
+DISPLAY=":0"
+
+# Twitch RTMP settings
+RTMP_BASE_URL="rtmp://live.twitch.tv/app"
+STREAM_KEY="REPLACE_WITH_TWITCH_STREAM_KEY"
+
+# Grafana playlist (keep the URL quoted)
+CHROMIUM_URL="DASHBOARD_URL"
+
+# Video and watchdog settings
+FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+FPS=30
+OUTPUT_RES="1920x1080"
+RESTART_DELAY=5
