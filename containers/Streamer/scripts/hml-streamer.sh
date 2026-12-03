@@ -6,13 +6,37 @@
 set -euo pipefail
 
 # ===== CONFIG =====
-DISPLAY=:0
-RTMP_URL="rtmp://live.twitch.tv/app/live_1373506901_god5IMtg229k6vmXXjqnVMcxQfHolH"
-CHROMIUM_URL="https://grafana.onyxnethq.site/playlists/play/ad8ntfh?kiosk=true&autofitpanels=true&hideLogo=1&_dash.hideTimePicker=true&_dash.hideVariables=true&_dash.hideLinks=true&_dash.hidePlaylistNav=true"
-FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-FPS=30
-OUTPUT_RES="1920x1080"
-RESTART_DELAY=5
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ENV_FILE="${SCRIPT_DIR}/.env"
+
+# Verify configuration file exists
+if [[ ! -r "$ENV_FILE" ]]; then
+    echo "ERROR: Configuration file missing or unreadable: $ENV_FILE" >&2
+    exit 1
+fi
+
+# Load configuration
+source "$ENV_FILE"
+
+# Validate required configuration
+: "${DISPLAY:?DISPLAY is required}"
+: "${RTMP_BASE_URL:?RTMP_BASE_URL is required}"
+: "${STREAM_KEY:?STREAM_KEY is required}"
+: "${CHROMIUM_URL:?CHROMIUM_URL is required}"
+: "${FONT:?FONT is required}"
+: "${FPS:?FPS is required}"
+: "${OUTPUT_RES:?OUTPUT_RES is required}"
+: "${RESTART_DELAY:?RESTART_DELAY is required}"
+
+# Prevent accidental use of the placeholder key
+if [[ "$STREAM_KEY" == "REPLACE_WITH_TWITCH_STREAM_KEY" ]]; then
+    echo "ERROR: Twitch stream key has not been configured." >&2
+    exit 1
+fi
+
+# Construct Twitch RTMP destination
+RTMP_URL="${RTMP_BASE_URL%/}/${STREAM_KEY}"
+
 # ==================
 
 # --- FUNCTIONS ---
